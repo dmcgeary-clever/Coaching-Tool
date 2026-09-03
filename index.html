@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Clever Sales Training Module</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A1E46;
+  --panel:#132A54;
+  --panel-2:#1B3E78;
+  --sky:#1464FF;
+  --sky-dim:#0F4ECF;
+  --amber:#F78239;
+  --teal:#4ECC97;
+  --danger:#C1443D;
+  --paper:#FFFFFF;
+  --paper-dim:#DAEBFF;
+  --ink-soft:#55647F;
+  --font-display:'Merriweather',serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'Inter',sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);}
+#app{min-height:100vh;display:flex;flex-direction:column;}
+
+/* ---- shell ---- */
+.topbar{background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px 24px;}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-body);font-weight:600;font-size:14px;letter-spacing:.01em;}
+.brand img{height:22px;display:block;}
+.brand .brandtext{line-height:1.15;}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(62,142,126,.25);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.topnav{display:flex;gap:6px;align-items:center;}
+.navbtn{background:transparent;border:1px solid rgba(247,245,239,.18);color:var(--paper);font-family:var(--font-body);font-size:13px;padding:7px 12px;border-radius:7px;cursor:pointer;}
+.navbtn:hover{border-color:rgba(247,245,239,.5);}
+.navbtn.active{background:var(--sky);border-color:var(--sky);}
+.who{font-family:var(--font-mono);font-size:12px;color:var(--paper-dim);opacity:.75;}
+.voicepick{display:flex;align-items:center;gap:6px;}
+.voicepick label{font-family:var(--font-mono);font-size:11px;color:var(--paper-dim);opacity:.7;}
+.voicepick select{background:var(--panel);color:var(--paper);border:1px solid rgba(247,245,239,.2);border-radius:6px;font-size:12px;padding:5px 6px;font-family:var(--font-body);max-width:160px;}
+
+main{flex:1;padding:32px 24px 60px;max-width:980px;width:100%;margin:0 auto;}
+h1{font-family:var(--font-display);font-weight:700;font-size:30px;margin:0 0 6px;color:var(--ink);}
+h2{font-family:var(--font-body);font-weight:600;font-size:18px;margin:0 0 4px;}
+.sub{color:var(--ink-soft);font-size:14px;margin:0 0 28px;}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky-dim);margin:0 0 8px;}
+
+/* ---- login ---- */
+.loginwrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--ink);}
+.loginbox{background:var(--panel);padding:44px 40px;border-radius:14px;width:360px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);}
+.loginbox .brand{color:var(--paper);margin-bottom:26px;font-size:22px;}
+.loginbox label{color:var(--paper-dim);font-size:12px;font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;}
+.loginbox input{width:100%;margin-top:8px;margin-bottom:18px;padding:11px 12px;border-radius:8px;border:1px solid rgba(247,245,239,.2);background:var(--ink);color:var(--paper);font-family:var(--font-body);font-size:14px;}
+.loginbox input:focus{outline:none;border-color:var(--sky);}
+.btn{background:var(--sky);color:#fff;border:none;padding:11px 18px;border-radius:8px;font-family:var(--font-body);font-weight:600;font-size:14px;cursor:pointer;width:100%;}
+.btn:hover{background:var(--sky-dim);}
+.hint{color:var(--ink-soft);font-size:12px;margin-top:14px;}
+
+/* ---- cards / home ---- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:720px){.grid2{grid-template-columns:1fr;}}
+.card{background:#fff;border:1px solid var(--paper-dim);border-radius:14px;padding:26px;cursor:pointer;transition:transform .15s, box-shadow .15s;position:relative;overflow:hidden;}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(11,29,51,.35);}
+.card .tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky-dim);margin-bottom:10px;}
+.card .tag .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);}
+.card h2{margin-bottom:8px;}
+.card p{color:var(--ink-soft);font-size:13.5px;line-height:1.5;margin:0;}
+.linkrow{display:flex;gap:14px;margin-top:24px;flex-wrap:wrap;}
+.linkrow a{font-family:var(--font-mono);font-size:12.5px;color:var(--sky-dim);text-decoration:none;border-bottom:1px dashed var(--sky-dim);cursor:pointer;}
+
+/* ---- setup panels ---- */
+.panel{background:#fff;border:1px solid var(--paper-dim);border-radius:14px;padding:26px;margin-bottom:20px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px;}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--paper-dim);border-radius:8px;font-family:var(--font-body);font-size:14px;background:var(--paper);}
+.field textarea{min-height:80px;resize:vertical;}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{border:1.5px solid var(--paper-dim);padding:9px 16px;border-radius:999px;font-size:13.5px;cursor:pointer;background:#fff;font-family:var(--font-body);}
+.pill.sel{border-color:var(--sky);background:rgba(47,155,224,.08);color:var(--sky-dim);font-weight:600;}
+.actions{display:flex;gap:10px;margin-top:20px;}
+.btn.ghost{background:transparent;border:1.5px solid var(--paper-dim);color:var(--ink);width:auto;}
+.btn.wide{width:auto;padding:11px 24px;}
+
+/* ---- roleplay ---- */
+.stage{background:var(--ink);border-radius:14px;padding:0;overflow:hidden;}
+.stagehead{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(247,245,239,.1);}
+.stagehead .persona{color:var(--paper);font-family:var(--font-body);font-weight:700;font-size:16px;}
+.stagehead .role{color:var(--ink-soft);font-size:12px;font-family:var(--font-mono);}
+.timer{font-family:var(--font-mono);color:var(--amber);font-size:14px;background:rgba(242,169,59,.12);padding:5px 10px;border-radius:6px;}
+.transcript{padding:20px;height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;}
+.turn{max-width:82%;}
+.turn.customer{align-self:flex-start;}
+.turn.rep{align-self:flex-end;}
+.bubble{padding:11px 14px;border-radius:12px;font-size:14px;line-height:1.5;}
+.turn.customer .bubble{background:var(--panel-2);color:var(--paper);border-top-left-radius:3px;}
+.turn.rep .bubble{background:var(--sky);color:#fff;border-top-right-radius:3px;}
+.cue{font-family:var(--font-mono);font-size:11px;color:var(--amber);font-style:italic;margin-bottom:4px;display:block;}
+.stagefoot{padding:16px 20px;border-top:1px solid rgba(247,245,239,.1);display:flex;gap:10px;align-items:center;}
+.mic{width:46px;height:46px;border-radius:50%;background:var(--teal);border:none;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0;}
+.mic.rec{background:var(--danger);animation:pulse 1s infinite;}
+.stagefoot input{flex:1;background:var(--panel);border:1px solid rgba(247,245,239,.15);color:var(--paper);border-radius:8px;padding:11px 12px;font-family:var(--font-body);}
+.stagefoot .btn{width:auto;}
+.livestatus{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);padding:0 20px 14px;}
+
+/* ---- gauge ---- */
+.gaugewrap{display:flex;gap:36px;justify-content:center;margin:18px 0 8px;flex-wrap:wrap;}
+.gauge{text-align:center;}
+.gauge svg{display:block;}
+.gauge .label{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-top:6px;}
+.gauge .score{font-family:var(--font-display);font-size:26px;font-weight:700;}
+
+.feedbackbox{background:var(--paper-dim);border-left:3px solid var(--sky);padding:16px 18px;border-radius:8px;font-size:14px;line-height:1.55;margin-top:16px;}
+.badge{display:inline-block;font-family:var(--font-mono);font-size:11px;padding:3px 8px;border-radius:5px;background:var(--panel);color:#fff;margin-bottom:12px;}
+
+/* ---- content library ---- */
+.libsection{margin-bottom:26px;}
+.libitem{background:var(--paper);border:1px solid var(--paper-dim);border-radius:8px;padding:12px;margin-bottom:8px;}
+.libitem textarea{width:100%;border:none;background:transparent;font-family:var(--font-body);font-size:13.5px;resize:vertical;min-height:44px;}
+.libitem textarea:focus{outline:none;}
+.addrow{background:transparent;border:1.5px dashed var(--paper-dim);color:var(--ink-soft);padding:9px;border-radius:8px;width:100%;cursor:pointer;font-size:13px;}
+
+/* ---- history / manager ---- */
+.histrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--paper-dim);font-size:13.5px;}
+.histrow:last-child{border-bottom:none;}
+.chip{font-family:var(--font-mono);font-size:11px;background:var(--paper-dim);padding:3px 8px;border-radius:5px;}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.stat{background:#fff;border:1px solid var(--paper-dim);border-radius:12px;padding:18px;text-align:center;}
+.stat .n{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--sky-dim);}
+.stat .l{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+
+.notice{background:#fff3d9;border:1px solid #f0d896;color:#7a5b00;font-size:12.5px;padding:10px 14px;border-radius:8px;margin-bottom:18px;}
+.err{background:#fdeceb;border:1px solid #f4b7b3;color:#a12a22;font-size:13px;padding:10px 14px;border-radius:8px;margin-top:14px;}
+.loading{color:var(--ink-soft);font-size:13.5px;font-family:var(--font-mono);}
+.briefbox{background:var(--paper);border:1px solid var(--paper-dim);border-radius:10px;padding:18px 20px;margin-bottom:20px;}
+.briefhead{font-family:var(--font-body);font-weight:600;font-size:15px;color:var(--sky-dim);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px;}
+.briefhead:first-child{margin-top:0;}
+.brieflist{margin:0 0 4px;padding-left:20px;}
+.brieflist li{font-family:var(--font-body);font-size:14px;line-height:1.65;color:var(--ink);margin-bottom:5px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------------------------------------------------------------
+   Clever School Partnerships Training Module — sales training + call prep prototype
+--------------------------------------------------------------- */
+const MANAGER_EMAIL = "jillian.sciacca@clever.com"; // edit if needed
+const TEAMS = ["School Partnerships", "Sales Engineers"];
+const CLEVER_LOGO = "data:image/png;base64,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";
+
+const DEFAULT_LIBRARIES = {
+  "School Partnerships": {
+    personas: [
+      "District IT Director — technical, cautious about integration complexity, wants to know how this affects existing SIS/AD setup.",
+      "Superintendent — budget and outcomes focused, low patience for jargon, wants the business case in two sentences.",
+      "Director of Curriculum/Digital Learning — cares about student experience and classroom time lost, not security details.",
+      "CISO / Security Lead — deeply technical, wants compliance specifics and will test knowledge of standards."
+    ],
+    objections: [
+      "We already get MFA free with Microsoft Entra — why pay for this?",
+      "We don't have budget allocated for this cycle.",
+      "Our IT team is stretched thin — we can't take on a new rollout right now.",
+      "We tried an SSO project a few years ago and it stalled. Why would this be different?"
+    ],
+    questions: [
+      "How does this integrate with our SIS?",
+      "What's the rollout timeline, realistically?",
+      "How do you handle FERPA and Ed Law 2-d style compliance?",
+      "What happens if a student loses or forgets their device / login method?"
+    ],
+    knowledge: "Clever SSO/SAML fundamentals; MFA methods (PIN and picture-based for younger students, device-based for staff); account lifecycle automation; positioning vs. Microsoft Entra and Okta free tiers — emphasize device-less flexibility and a unified login experience across every app the district uses."
+  },
+  "Sales Engineers": {
+    personas: [
+      "Director of IT Infrastructure — deeply technical, wants architecture diagrams, API details, and how this fits their existing identity stack.",
+      "Security/Compliance Officer — wants proof of compliance, pen-test history, and data handling specifics before anything else.",
+      "Procurement/RFP Evaluator — wants a feature-by-feature checklist against competitors, low tolerance for vague answers.",
+      "Existing customer's technical admin — wants clarity on support process, uptime, and how upgrades/patches are rolled out."
+    ],
+    objections: [
+      "We already have a hybrid AD/Google Workspace setup — can you actually handle that cleanly?",
+      "We need SSO federation across a dozen sub-domains, can you support that today?",
+      "We need a technical POC before we can commit to anything.",
+      "Your last vendor's uptime numbers didn't match their SLA — how do we know yours will?"
+    ],
+    questions: [
+      "Walk me through your architecture for MFA fallback if a device is lost.",
+      "What does your API rate limiting look like for bulk provisioning?",
+      "How do patches and updates roll out across an enterprise deployment?",
+      "What's your actual uptime SLA, and what's the incident response process if something breaks?"
+    ],
+    knowledge: "Clever's technical architecture (SSO/SAML, provisioning APIs, MFA fallback flows); integration patterns with hybrid AD/Google Workspace environments; SLA/uptime and incident response process; how Clever compares technically to Entra and Okta on federation, provisioning speed, and API flexibility."
+  }
+};
+
+const RUBRICS = {
+  "School Partnerships": `Sales Acumen (1-5): 1=missed discovery, jumped to pitching. 2=some structure but reactive. 3=solid discovery and rapport-building, natural flow. 4=strong control, uncovered real pain points through genuine curiosity, tailored value prop, handled any questions smoothly. 5=consultative mastery, layered discovery, clear next steps, strong rapport. Note: this was a friendly, curious customer, not an adversarial one — don't penalize the rep for not overcoming objections that were never raised; score on how well they built rapport and uncovered needs.
+Product Knowledge (1-5): 1=incorrect/confused answers. 2=accurate on basics only, weak on follow-up. 3=accurate on core features, gaps on edge cases. 4=strong fluency, correctly compares to competitors (Entra, Okta). 5=expert level, anticipates technical questions, correctly cites standards (FERPA, FIDO2, SAML, least-privilege), adjusts depth to audience.`,
+  "Sales Engineers": `Technical Depth (1-5): 1=incorrect or confused technical answers. 2=accurate on basics only, couldn't handle follow-up technical questions. 3=accurate on core architecture, some gaps on edge cases or integrations. 4=strong technical fluency, correctly addresses hybrid environments and API specifics. 5=expert level, anticipates hard technical objections, precise on SLAs/architecture/compliance, adjusts depth to a technical or non-technical audience as needed.
+Demo & Discovery Execution (1-5): 1=jumped into a generic pitch without understanding the technical environment. 2=some discovery but missed key technical constraints. 3=solid technical discovery, structured explanation of how the product fits their stack. 4=strong control of a technical conversation, proactively surfaced integration risks and addressed them. 5=consultative technical mastery, uncovered non-obvious technical requirements, built credibility, clear technical next steps.`
+};
+
+const SCORE_LABELS = {
+  "School Partnerships": ["Sales Acumen","Product Knowledge"],
+  "Sales Engineers": ["Technical Depth","Demo & Discovery Execution"]
+};
+
+let state = {
+  email: "",
+  team: null,
+  screen: "login",
+  library: DEFAULT_LIBRARIES["School Partnerships"],
+  training: null,
+  callprep: null,
+  voices: [],
+  voiceName: null,
+};
+
+const $ = (sel, root=document) => root.querySelector(sel);
+const app = () => $("#app");
+
+/* ---------------- storage helpers ---------------- */
+async function loadLibrary(){
+  try{
+    const r = await window.storage.get("content-library:"+state.team, true);
+    state.library = (r && r.value) ? JSON.parse(r.value) : DEFAULT_LIBRARIES[state.team];
+  }catch(e){ state.library = DEFAULT_LIBRARIES[state.team]; }
+}
+async function saveLibrary(){
+  await window.storage.set("content-library:"+state.team, JSON.stringify(state.library), true);
+}
+async function loadPersonalHistory(){
+  try{
+    const r = await window.storage.get("training-history:"+state.email+":"+state.team, false);
+    return r && r.value ? JSON.parse(r.value) : [];
+  }catch(e){ return []; }
+}
+async function savePersonalHistory(entry){
+  const hist = await loadPersonalHistory();
+  hist.push(entry);
+  await window.storage.set("training-history:"+state.email+":"+state.team, JSON.stringify(hist), false);
+}
+async function pushToTeamLog(entry){
+  let log = [];
+  try{
+    const r = await window.storage.get("team-training-log:"+state.team, true);
+    if(r && r.value) log = JSON.parse(r.value);
+  }catch(e){}
+  log.push({date:entry.date, focus:entry.focus, salesScore:entry.salesScore, productScore:entry.productScore}); // no name attached
+  await window.storage.set("team-training-log:"+state.team, JSON.stringify(log), true);
+}
+async function loadTeamLog(team){
+  try{
+    const r = await window.storage.get("team-training-log:"+team, true);
+    return r && r.value ? JSON.parse(r.value) : [];
+  }catch(e){ return []; }
+}
+
+/* ---------------- Claude API helper ---------------- */
+async function callClaude({system, messages, mcp_servers, tools}){
+  const body = { model:"claude-sonnet-4-6", max_tokens:1000, messages };
+  if(system) body.system = system;
+  if(mcp_servers) body.mcp_servers = mcp_servers;
+  if(tools) body.tools = tools;
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  const textBlocks = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text);
+  return { raw:data, text: textBlocks.join("\n") };
+}
+
+/* ---------------- speech helpers ---------------- */
+let recognizer = null;
+function stopActiveSession(){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if(recognizer){
+    try{ recognizer.abort(); }catch(e){}
+    recognizer = null;
+  }
+}
+
+// Only these voices should appear in the picker. Matched on name only (not
+// quality suffix) since macOS doesn't reliably expose "Enhanced"/"Premium" in
+// the name string the browser reports.
+const ALLOWED_VOICE_TESTS = [
+  n => n.includes("evan"),
+  n => n.includes("nathan"),
+  n => /^voice\s?\d/.test(n), // Siri voices show up as "Voice 1", "Voice 2", etc.
+];
+function isAllowedVoice(v){
+  const n = v.name.toLowerCase();
+  return ALLOWED_VOICE_TESTS.some(test => test(n));
+}
+function refreshVoices(){
+  const all = speechSynthesis.getVoices();
+  let filtered = all.filter(isAllowedVoice);
+  state.voicesUnavailable = filtered.length === 0;
+  state.voices = filtered.length ? filtered : all.filter(v=>v.lang && v.lang.startsWith("en")); // fallback so the app still works elsewhere
+  if(!state.voiceName || !state.voices.find(v=>v.name===state.voiceName)){
+    state.voiceName = state.voices.length ? state.voices[0].name : null;
+  }
+  const sel = document.getElementById("voiceSelect");
+  if(sel) populateVoiceSelect(sel);
+}
+if(typeof speechSynthesis !== "undefined"){
+  speechSynthesis.onvoiceschanged = refreshVoices;
+  refreshVoices();
+  // Some browsers populate the voice list a beat late without firing the event — retry a couple times.
+  setTimeout(refreshVoices, 300);
+  setTimeout(refreshVoices, 1200);
+}
+function populateVoiceSelect(sel){
+  sel.innerHTML = state.voices.map(v=>`<option value="${v.name}" ${v.name===state.voiceName?"selected":""}>${v.name}</option>`).join("");
+}
+async function loadVoicePref(){
+  try{
+    const r = await window.storage.get("voice-pref", false);
+    if(r && r.value) state.voiceName = r.value;
+  }catch(e){}
+}
+async function saveVoicePref(name){
+  state.voiceName = name;
+  await window.storage.set("voice-pref", name, false);
+}
+function speak(text){
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.98; u.pitch = 1.0;
+    const v = state.voices.find(v=>v.name===state.voiceName);
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function startMic(onResult, onEnd){
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!R){ onEnd && onEnd("unsupported"); return null; }
+  const rec = new R();
+  rec.lang = "en-US"; rec.interimResults=false; rec.maxAlternatives=1;
+  rec.onresult = (e)=> onResult(e.results[0][0].transcript);
+  rec.onerror = (e)=> onEnd && onEnd(e.error || "error");
+  rec.onend = ()=> { if(recognizer===rec) recognizer=null; onEnd && onEnd("done"); };
+  try{ rec.start(); recognizer = rec; }catch(e){ onEnd && onEnd("error"); }
+  return rec;
+}
+const MIC_ERROR_MESSAGES = {
+  "unsupported": "Voice input isn't supported in this browser — try Chrome, or type your line below.",
+  "not-allowed": "Microphone access was blocked. Click the lock/site-info icon in your address bar, allow microphone access, then try again.",
+  "no-speech": "Didn't catch anything that time — try again.",
+  "audio-capture": "No microphone was found — check your device's audio input.",
+  "service-not-allowed": "Microphone isn't available here — this can happen when the app is viewed inside an embedded frame. Try downloading the file and opening it directly in a browser tab, then allow microphone access when prompted.",
+  "error": "Couldn't start voice input — try typing your line instead."
+};
+function handleMicEnd(btn, reason){
+  btn.classList.remove("rec");
+  if(reason==="done") return;
+  const status = document.getElementById("liveStatus");
+  if(status) status.textContent = MIC_ERROR_MESSAGES[reason] || MIC_ERROR_MESSAGES.error;
+}
+
+/* ---------------- render shell ---------------- */
+function setScreen(s){ stopActiveSession(); state.screen = s; render(); }
+
+function render(){
+  if(state.screen === "login") return renderLogin();
+  app().innerHTML = `
+    <div class="topbar">
+      <div class="brand"><img src="${CLEVER_LOGO}" alt="Clever"/><span class="brandtext">Sales<br/>Training Module</span></div>
+      <div class="topnav">
+        ${navBtn("home","Home")}
+        ${navBtn("history","My History")}
+        ${navBtn("library","Content Library")}
+        ${state.email.toLowerCase()===MANAGER_EMAIL ? navBtn("manager","Manager View") : ""}
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="voicepick">
+          <label>Voice</label>
+          <select id="voiceSelect"></select>
+        </div>
+        <div class="who">${escapeHtml(state.team)} · ${state.email}</div>
+      </div>
+    </div>
+    ${state.voicesUnavailable ? `<div class="notice" style="margin:14px 24px 0;">None of the preferred voices (Evan/Nathan Enhanced, Voice 1–5) were found on this device — showing other available voices instead.</div>` : ""}
+    <main id="main"></main>
+  `;
+  populateVoiceSelect(document.getElementById("voiceSelect"));
+  document.getElementById("voiceSelect").addEventListener("change",(e)=>saveVoicePref(e.target.value));
+  document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>{ stopActiveSession(); setScreen(b.dataset.s); }));
+  const m = $("#main");
+  if(state.screen==="home") return renderHome(m);
+  if(state.screen==="training-setup") return renderTrainingSetup(m);
+  if(state.screen==="training-live") return renderTrainingLive(m);
+  if(state.screen==="training-result") return renderTrainingResult(m);
+  if(state.screen==="callprep-setup") return renderCallPrepSetup(m);
+  if(state.screen==="callprep-brief") return renderCallPrepBrief(m);
+  if(state.screen==="callprep-live") return renderCallPrepLive(m);
+  if(state.screen==="history") return renderHistory(m);
+  if(state.screen==="library") return renderLibrary(m);
+  if(state.screen==="manager") return renderManager(m);
+}
+function navBtn(screen,label){
+  return `<button class="navbtn ${state.screen===screen?'active':''}" data-s="${screen}">${label}</button>`;
+}
+
+/* ---------------- LOGIN ---------------- */
+function renderLogin(){
+  app().innerHTML = `
+    <div class="loginwrap">
+      <div class="loginbox">
+        <div class="brand" style="justify-content:center;margin-bottom:26px;flex-direction:column;text-align:center;gap:14px;">
+          <img src="${CLEVER_LOGO}" alt="Clever" style="height:34px;"/>
+          <span style="font-size:16px;font-weight:600;">Sales<br/>Training Module</span>
+        </div>
+        <label>Team</label>
+        <select id="teamInput" style="width:100%;margin-top:8px;margin-bottom:18px;padding:11px 12px;border-radius:8px;border:1px solid rgba(247,245,239,.2);background:var(--ink);color:var(--paper);font-family:var(--font-body);font-size:14px;">
+          <option value="">Select your team…</option>
+          ${TEAMS.map(t=>`<option value="${t}">${t}</option>`).join("")}
+        </select>
+        <label>Work email</label>
+        <input id="emailInput" type="email" placeholder="you@clever.com" />
+        <button class="btn" id="enterBtn">Enter</button>
+        <div class="hint">Your training scores are private to you. Only rolled-up team stats are visible to your manager.</div>
+      </div>
+    </div>
+  `;
+  $("#enterBtn").addEventListener("click", async ()=>{
+    const v = $("#emailInput").value.trim();
+    const t = $("#teamInput").value;
+    if(!v.includes("@") || !t) return;
+    state.email = v;
+    state.team = t;
+    await loadLibrary();
+    await loadVoicePref();
+    setScreen("home");
+  });
+}
+
+/* ---------------- HOME ---------------- */
+function renderHome(m){
+  m.innerHTML = `
+    <p class="eyebrow">Pick a session</p>
+    <h1>Sharpen your skills</h1>
+    <p class="sub">Test your Product Knowledge &amp; Sales Acumen</p>
+    <div class="grid2">
+      <div class="card" id="goTraining">
+        <div class="tag"><span class="dot"></span> Training Sessions</div>
+        <h2>Role Play Practice</h2>
+        <p>15-20 minute session against a generic customer persona. Get scored on sales acumen and product knowledge with actionable feedback.</p>
+      </div>
+      <div class="card" id="goCallPrep">
+        <div class="tag"><span class="dot"></span> Call Prep Mode</div>
+        <h2>Dry-run a real call</h2>
+        <p>Enter a district and this tool researches it — web, Salesforce, Gong, Starbridge, Granola — then plays the real contact so you can rehearse before the actual call.</p>
+      </div>
+    </div>
+  `;
+  $("#goTraining").addEventListener("click",()=>setScreen("training-setup"));
+  $("#goCallPrep").addEventListener("click",()=>setScreen("callprep-setup"));
+}
+
+/* ---------------- TRAINING: SETUP ---------------- */
+function renderTrainingSetup(m){
+  let focus = "Random";
+  m.innerHTML = `
+    <p class="eyebrow">Role Play Practice Sessions</p>
+    <h1>Set up your session</h1>
+    <div class="panel">
+      <div class="field">
+        <label>Focus area</label>
+        <div class="pillrow" id="focusPills">
+          ${["Random","IDM","MFA"].map(f=>`<div class="pill ${f==="Random"?"sel":""}" data-f="${f}">${f}</div>`).join("")}
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn wide" id="startBtn">Start roleplay</button>
+      </div>
+    </div>
+    <p class="hint" style="color:var(--ink-soft);font-size:13px;">Sessions run 15–20 minutes. You'll get a score and one specific thing to improve at the end.</p>
+  `;
+  $("#focusPills").addEventListener("click",(e)=>{
+    const p = e.target.closest(".pill"); if(!p) return;
+    focus = p.dataset.f;
+    document.querySelectorAll("#focusPills .pill").forEach(x=>x.classList.remove("sel"));
+    p.classList.add("sel");
+  });
+  $("#startBtn").addEventListener("click", async ()=>{
+    const lib = state.library;
+    const persona = lib.personas[Math.floor(Math.random()*lib.personas.length)];
+    const topicFocus = focus==="Random" ? (Math.random()<0.5?"IDM":"MFA") : focus;
+    state.training = {
+      focus: topicFocus, persona, transcript: [], startedAt: Date.now(),
+      systemPrompt: buildTrainingSystemPrompt(persona, topicFocus, lib)
+    };
+    setScreen("training-live");
+    await trainingOpeningLine();
+  });
+}
+function buildTrainingSystemPrompt(persona, focus, lib){
+  const roleLabel = state.team === "Sales Engineers" ? "sales engineer" : "sales rep";
+  return `You are roleplaying as a K-12 district stakeholder in a sales training exercise for a Clever (K-12 IDM/MFA/SSO cybersecurity) ${roleLabel}. Stay fully in character.
+
+Persona: ${persona}
+Session focus area: ${focus}
+
+Important context on tone: you agreed to take this meeting because you're genuinely curious and open to learning more — not adversarial or defensive. This should feel like an easy, friendly conversation, not an interrogation.
+- Your opening line should just be a brief hello and a mention of something that's been hard or busy for you lately (e.g. a staffing shortage, a rollout headache, back-to-school chaos). That's it — don't ask the ${roleLabel} about their role, don't ask what brought them to the call, and don't thank them for their time. Those are things the ${roleLabel.toUpperCase()} says to you, not the other way around.
+- After that, respond naturally to whatever the ${roleLabel} asks or says. Let objections and tougher questions surface naturally later in the conversation, once there's been real discovery — don't lead with them.
+- Have use for these later in the conversation if relevant, don't recite verbatim: common objections: ${lib.objections.join(" | ")}. Common questions: ${lib.questions.join(" | ")}.
+- Product context the ${roleLabel} should know (for realism when you ask technical questions): ${lib.knowledge}
+
+Rules:
+- Keep replies to 1-3 sentences, natural spoken register, no markdown, no bracketed cues.
+- Open the conversation now with just a hello and what's been hard/busy lately — nothing more.`;
+}
+async function trainingOpeningLine(){
+  const t = state.training;
+  setScreen("training-live");
+  showTypingIndicator(true);
+  const {text} = await callClaude({ system:t.systemPrompt, messages:[{role:"user",content:"Begin the roleplay now with your opening line."}] });
+  showTypingIndicator(false);
+  addCustomerTurn(text);
+}
+function showTypingIndicator(on){
+  const el = document.getElementById("liveStatus");
+  if(el) el.textContent = on ? "customer is responding…" : "";
+}
+function addCustomerTurn(raw){
+  state.training.transcript.push({who:"customer", line: raw});
+  renderTrainingLive(document.getElementById("main"));
+  speak(raw);
+}
+function addRepTurn(line){
+  state.training.transcript.push({who:"rep", line});
+  renderTrainingLive(document.getElementById("main"));
+}
+
+/* ---------------- TRAINING: LIVE ---------------- */
+function renderTrainingLive(m){
+  const t = state.training;
+  const mins = Math.max(0, 20 - Math.floor((Date.now()-t.startedAt)/60000));
+  m.innerHTML = `
+    <p class="eyebrow">Role Play · ${t.focus}</p>
+    <div class="stage">
+      <div class="stagehead">
+        <div><div class="persona">${t.persona.split("—")[0].trim()}</div><div class="role">customer roleplay</div></div>
+        <div class="timer">~${mins}m left</div>
+      </div>
+      <div class="transcript" id="transcriptBox">
+        ${t.transcript.map(turnHtml).join("")}
+      </div>
+      <div class="livestatus" id="liveStatus"></div>
+      <div class="stagefoot">
+        <button class="mic" id="micBtn">🎤</button>
+        <input id="textInput" placeholder="Or type your reply and press Enter…" />
+        <button class="btn wide" id="endBtn" style="background:var(--danger);">End &amp; score</button>
+      </div>
+    </div>
+  `;
+  const box = $("#transcriptBox"); box.scrollTop = box.scrollHeight;
+  $("#textInput").addEventListener("keydown",(e)=>{ if(e.key==="Enter" && e.target.value.trim()) sendRepLine(e.target.value.trim()); });
+  $("#micBtn").addEventListener("click", ()=>{
+    const btn = $("#micBtn");
+    btn.classList.add("rec");
+    const status = document.getElementById("liveStatus"); if(status) status.textContent = "listening…";
+    startMic((transcript)=>{ btn.classList.remove("rec"); sendRepLine(transcript); }, (reason)=>handleMicEnd(btn, reason));
+  });
+  $("#endBtn").addEventListener("click", endTrainingSession);
+}
+function turnHtml(t){
+  if(t.who==="customer"){
+    return `<div class="turn customer"><div class="bubble">${escapeHtml(t.line)}</div></div>`;
+  }
+  return `<div class="turn rep"><div class="bubble">${escapeHtml(t.line)}</div></div>`;
+}
+function escapeHtml(s){ return (s||"").replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+const BRIEF_SECTIONS = ["KEY STAKEHOLDERS","OPPORTUNITY STATUS","LAST INTERACTION","OPEN THREADS / COMPETITIVE SIGNALS","OPEN QUESTIONS TO RESOLVE ON THIS CALL"];
+function formatBriefHtml(raw){
+  const lines = (raw||"").split(/\n+/).map(l=>l.trim()).filter(l=>l.length);
+  let html = ""; let items = [];
+  const flush = ()=>{ if(items.length){ html += `<ul class="brieflist">${items.map(i=>`<li>${escapeHtml(i)}</li>`).join("")}</ul>`; items = []; } };
+  lines.forEach(line=>{
+    const clean = line.replace(/^\*+|\*+$/g,"").replace(/:$/,"").trim();
+    const isHeader = BRIEF_SECTIONS.some(s => clean.toUpperCase() === s || clean.toUpperCase().startsWith(s));
+    if(isHeader){ flush(); html += `<div class="briefhead">${escapeHtml(clean)}</div>`; }
+    else{ items.push(line.replace(/^[-•*]\s*/,"")); }
+  });
+  flush();
+  return html || `<p style="font-family:var(--font-body);font-size:14px;line-height:1.6;">${escapeHtml(raw)}</p>`;
+}
+
+async function sendRepLine(line){
+  addRepTurn(line);
+  $("#textInput") && ($("#textInput").value="");
+  showTypingIndicator(true);
+  const history = state.training.transcript.map(t=> t.who==="rep" ? {role:"user",content:t.line} : {role:"assistant",content:t.line});
+  const {text} = await callClaude({ system: state.training.systemPrompt, messages: history });
+  showTypingIndicator(false);
+  addCustomerTurn(text);
+}
+
+async function endTrainingSession(){
+  const m = document.getElementById("main");
+  m.innerHTML += `<p class="loading">Scoring the session…</p>`;
+  const transcriptText = state.training.transcript.map(t=> (t.who==="rep"?"REP: ":"CUSTOMER: ")+t.line).join("\n");
+  const scoringSystem = `You are grading a sales roleplay transcript for a Clever K-12 cybersecurity sales rep on the ${state.team} team. Use this rubric:\n${RUBRICS[state.team]}\nRespond with ONLY valid JSON, no markdown, no preamble, in this exact shape: {"salesScore":1-5,"productScore":1-5,"feedback":"one specific, actionable sentence about what to do differently next time"}`;
+  const {text} = await callClaude({ system: scoringSystem, messages:[{role:"user", content: transcriptText}] });
+  let result;
+  try{ result = JSON.parse(text.replace(/```json|```/g,"").trim()); }
+  catch(e){ result = {salesScore:3, productScore:3, feedback:"Couldn't parse a detailed score this time — review the transcript above and note one thing to try differently next call."}; }
+  const entry = { date: new Date().toISOString().slice(0,10), focus: state.training.focus, salesScore: result.salesScore, productScore: result.productScore, feedback: result.feedback };
+  await savePersonalHistory(entry);
+  await pushToTeamLog(entry);
+  state.training.result = entry;
+  setScreen("training-result");
+}
+
+/* ---------------- TRAINING: RESULT ---------------- */
+function renderTrainingResult(m){
+  const r = state.training.result;
+  m.innerHTML = `
+    <p class="eyebrow">Session complete · ${state.training.focus}</p>
+    <h1>Here's how that went</h1>
+    <div class="panel">
+      <div class="gaugewrap">
+        ${gauge(r.salesScore,SCORE_LABELS[state.team][0])}
+        ${gauge(r.productScore,SCORE_LABELS[state.team][1])}
+      </div>
+      <div class="feedbackbox"><span class="badge">Try this next time</span><br/>${escapeHtml(r.feedback)}</div>
+    </div>
+    <div class="actions">
+      <button class="btn wide" id="againBtn">Run another session</button>
+      <button class="btn ghost wide" id="homeBtn">Back home</button>
+    </div>
+  `;
+  $("#againBtn").addEventListener("click",()=>setScreen("training-setup"));
+  $("#homeBtn").addEventListener("click",()=>setScreen("home"));
+}
+function gauge(score,label){
+  const pct = Math.max(0,Math.min(5,score))/5;
+  const r=42, circ=2*Math.PI*r, off = circ*(1-pct);
+  const color = score>=4?"var(--teal)": score>=3?"var(--sky)":"var(--danger)";
+  return `<div class="gauge">
+    <svg width="110" height="110" viewBox="0 0 110 110">
+      <circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--paper-dim)" stroke-width="10"/>
+      <circle cx="55" cy="55" r="${r}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"
+        stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 55 55)"/>
+      <text x="55" y="62" text-anchor="middle" font-family="Merriweather" font-size="26" font-weight="700" fill="${color}">${score}</text>
+    </svg>
+    <div class="label">${label}</div>
+  </div>`;
+}
+
+/* ---------------- CALL PREP: SETUP ---------------- */
+function renderCallPrepSetup(m){
+  m.innerHTML = `
+    <p class="eyebrow">Call Prep Mode</p>
+    <h1>Who's the call with?</h1>
+    <div class="panel">
+      <div class="field"><label>District / customer name</label><input id="cpName" placeholder="e.g. Newark Public Schools"/></div>
+      <div class="field"><label>State</label><input id="cpState" placeholder="e.g. NJ"/></div>
+      <div class="field"><label>District website</label><input id="cpSite" placeholder="e.g. nps.k12.nj.us"/></div>
+      <div class="actions"><button class="btn wide" id="researchBtn">Research &amp; build briefing</button></div>
+    </div>
+  `;
+  $("#researchBtn").addEventListener("click", async ()=>{
+    const name = $("#cpName").value.trim(), st = $("#cpState").value.trim(), site = $("#cpSite").value.trim();
+    if(!name) return;
+    state.callprep = { name, state: st, site };
+    setScreen("callprep-brief");
+    await runResearch();
+  });
+}
+
+/* ---------------- CALL PREP: BRIEFING ---------------- */
+async function runResearch(){
+  const m = document.getElementById("main");
+  m.innerHTML = `<p class="eyebrow">Call Prep Mode</p><h1>Building your briefing…</h1><p class="loading">Pulling public info plus Salesforce, Gong, Starbridge, and Granola history for ${escapeHtml(state.callprep.name)}…</p>`;
+  const cp = state.callprep;
+  const system = `You are a sales research assistant. Build a short pre-call briefing for a Clever sales rep about to call ${cp.name} (${cp.state}, site: ${cp.site}). Use web search for public info (district size, recent board notes, relevant news, tech stack signals). Check Salesforce for the account's contacts, open/past opportunities, opportunity stage and notes, and recent activity history. Also check Gong, Starbridge, and Granola for any prior call history, transcripts, or intel on this account. Structure the briefing with these sections, each 1-3 short bullet points: KEY STAKEHOLDERS (pull from Salesforce contacts where available), OPPORTUNITY STATUS (stage, value, notes from Salesforce), LAST INTERACTION, OPEN THREADS / COMPETITIVE SIGNALS, OPEN QUESTIONS TO RESOLVE ON THIS CALL. Be concise and factual. If a tool returns nothing for this account, say so briefly rather than inventing detail.`;
+  try{
+    const {text} = await callClaude({
+      system,
+      messages:[{role:"user",content:"Build the briefing now."}],
+      mcp_servers:[
+        {type:"url", url:"https://mcp.gong.io/mcp", name:"gong"},
+        {type:"url", url:"https://dashboard.starbridge.ai/mcp/oauth", name:"starbridge"},
+        {type:"url", url:"https://mcp.granola.ai/mcp", name:"granola"},
+        {type:"url", url:"https://api.salesforce.com/platform/mcp/v1/platform/sobject-reads", name:"salesforce"}
+      ],
+      tools:[{type:"web_search_20250305", name:"web_search"}]
+    });
+    state.callprep.brief = text;
+    state.callprep.systemPrompt = buildCallPrepSystemPrompt(cp, text);
+  }catch(e){
+    state.callprep.brief = "Couldn't complete research — check your connector access and try again.";
+    state.callprep.error = true;
+  }
+  setScreen("callprep-brief");
+}
+function buildCallPrepSystemPrompt(cp, brief){
+  return `You are roleplaying as the real contact(s) at ${cp.name} for a sales call rehearsal. Base your character and knowledge strictly on this briefing:\n${brief}\n\nRules:\n- The rep leads the conversation. You ONLY react to what they say — never introduce new topics, questions, or objections on your own initiative.\n- Stay in character as the real stakeholder(s) described in the briefing, matching their tone and known priorities.\n- If the rep says something inconsistent with the briefing, correct them gently in character rather than breaking the roleplay.\n- Keep responses natural and short (1-3 sentences), no markdown, no bracketed cues.`;
+}
+function renderCallPrepBrief(m){
+  const cp = state.callprep;
+  if(!cp.brief){ return; } // still loading, runResearch will re-render
+  m.innerHTML = `
+    <p class="eyebrow">Call Prep Mode · ${escapeHtml(cp.name)}</p>
+    <h1>Pre-call briefing</h1>
+    ${cp.error?`<div class="err">${escapeHtml(cp.brief)}</div>`:`<div class="briefbox">${formatBriefHtml(cp.brief)}</div>`}
+    <div class="actions">
+      <button class="btn wide" id="startCallBtn" ${cp.error?"disabled":""}>Start rehearsal</button>
+      <button class="btn ghost wide" id="backBtn">Back</button>
+    </div>
+  `;
+  $("#startCallBtn") && $("#startCallBtn").addEventListener("click", async ()=>{
+    state.callprep.transcript = [];
+    setScreen("callprep-live");
+  });
+  $("#backBtn").addEventListener("click",()=>setScreen("callprep-setup"));
+}
+
+/* ---------------- CALL PREP: LIVE ---------------- */
+function renderCallPrepLive(m){
+  const cp = state.callprep;
+  m.innerHTML = `
+    <p class="eyebrow">Call Prep Mode · ${escapeHtml(cp.name)}</p>
+    <div class="stage">
+      <div class="stagehead">
+        <div><div class="persona">${escapeHtml(cp.name)}</div><div class="role">rehearsal — you lead</div></div>
+      </div>
+      <div class="transcript" id="transcriptBox">
+        ${cp.transcript.map(turnHtml).join("")}
+      </div>
+      <div class="livestatus" id="liveStatus"></div>
+      <div class="stagefoot">
+        <button class="mic" id="micBtn">🎤</button>
+        <input id="textInput" placeholder="Say your line, or type it and press Enter…" />
+        <button class="btn wide" id="wrapBtn" style="background:var(--teal);">Wrap up</button>
+      </div>
+    </div>
+  `;
+  const box = $("#transcriptBox"); box.scrollTop = box.scrollHeight;
+  $("#textInput").addEventListener("keydown",(e)=>{ if(e.key==="Enter" && e.target.value.trim()) sendCallPrepLine(e.target.value.trim()); });
+  $("#micBtn").addEventListener("click", ()=>{
+    const btn = $("#micBtn"); btn.classList.add("rec");
+    const status = document.getElementById("liveStatus"); if(status) status.textContent = "listening…";
+    startMic((t)=>{ btn.classList.remove("rec"); sendCallPrepLine(t); }, (reason)=>handleMicEnd(btn, reason));
+  });
+  $("#wrapBtn").addEventListener("click", wrapCallPrep);
+}
+async function sendCallPrepLine(line){
+  state.callprep.transcript.push({who:"rep", line});
+  renderCallPrepLive(document.getElementById("main"));
+  $("#textInput") && ($("#textInput").value="");
+  const status = document.getElementById("liveStatus"); if(status) status.textContent="contact is responding…";
+  const history = state.callprep.transcript.map(t=> t.who==="rep" ? {role:"user",content:t.line} : {role:"assistant",content:t.line});
+  const {text} = await callClaude({ system: state.callprep.systemPrompt, messages: history });
+  state.callprep.transcript.push({who:"customer", cue:"", line:text});
+  renderCallPrepLive(document.getElementById("main"));
+  speak(text);
+}
+async function wrapCallPrep(){
+  const m = document.getElementById("main");
+  m.innerHTML += `<p class="loading">Pulling together your recap…</p>`;
+  const transcriptText = state.callprep.transcript.map(t=>(t.who==="rep"?"REP: ":"CONTACT: ")+t.line).join("\n");
+  const system = `Given this pre-call briefing:\n${state.callprep.brief}\n\nAnd this rehearsal transcript:\n${transcriptText}\n\nRespond with ONLY valid JSON, no markdown, no preamble, in this exact shape:\n{"reminders": ["bullet point reminding the rep of something important from the briefing they did NOT bring up but should before the real call — competitive signals, stakeholders not yet looped in, unresolved objections", "..."], "coachingTip": "one specific, encouraging, actionable tip about how the rep came across in THIS rehearsal — their pacing, discovery, listening, or delivery — something small they can carry into the real call. Not a score, just a quick tip."}\nInclude 2-5 reminders. If nothing important was missed, reminders can be a single item saying so.`;
+  const {text} = await callClaude({ system, messages:[{role:"user", content:"Give me the recap."}] });
+  let result;
+  try{ result = JSON.parse(text.replace(/```json|```/g,"").trim()); }
+  catch(e){ result = { reminders:["Couldn't parse a detailed recap this time — skim the transcript above for anything from the briefing you didn't cover."], coachingTip:"" }; }
+  m.innerHTML = `
+    <p class="eyebrow">Call Prep Mode · ${escapeHtml(state.callprep.name)}</p>
+    <h1>Before the real call</h1>
+    <div class="feedbackbox"><span class="badge">Don't forget</span><br/>${result.reminders.map(r=>`• ${escapeHtml(r)}`).join("<br/>")}</div>
+    ${result.coachingTip ? `<div class="feedbackbox" style="border-left-color:var(--teal);"><span class="badge" style="background:var(--teal);">Quick tip for you</span><br/>${escapeHtml(result.coachingTip)}</div>` : ""}
+    <div class="actions">
+      <button class="btn wide" id="homeBtn2">Back home</button>
+    </div>
+  `;
+  $("#homeBtn2").addEventListener("click",()=>setScreen("home"));
+}
+
+/* ---------------- HISTORY ---------------- */
+async function renderHistory(m){
+  m.innerHTML = `<p class="eyebrow">Private to you</p><h1>My training history</h1><p class="loading">Loading…</p>`;
+  const hist = await loadPersonalHistory();
+  const [label1, label2] = SCORE_LABELS[state.team];
+  if(hist.length===0){
+    m.innerHTML = `<p class="eyebrow">Private to you</p><h1>My training history</h1><p class="sub">No sessions yet — run a Role Play Practice Session to start building history.</p>`;
+    return;
+  }
+  const avgS = (hist.reduce((a,h)=>a+h.salesScore,0)/hist.length).toFixed(1);
+  const avgP = (hist.reduce((a,h)=>a+h.productScore,0)/hist.length).toFixed(1);
+  m.innerHTML = `
+    <p class="eyebrow">Private to you · ${escapeHtml(state.team)}</p>
+    <h1>My training history</h1>
+    <div class="statgrid">
+      <div class="stat"><div class="n">${hist.length}</div><div class="l">Sessions</div></div>
+      <div class="stat"><div class="n">${avgS}</div><div class="l">Avg ${label1}</div></div>
+      <div class="stat"><div class="n">${avgP}</div><div class="l">Avg ${label2}</div></div>
+    </div>
+    <div class="panel">
+      ${hist.slice().reverse().map(h=>`
+        <div class="histrow">
+          <span>${h.date} <span class="chip">${h.focus}</span></span>
+          <span>${label1} ${h.salesScore} · ${label2} ${h.productScore}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-soft);padding:6px 0 4px;">${escapeHtml(h.feedback)}</div>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* ---------------- CONTENT LIBRARY ---------------- */
+function renderLibrary(m){
+  const lib = state.library;
+  m.innerHTML = `
+    <p class="eyebrow">Shared across ${escapeHtml(state.team)}</p>
+    <h1>Content library</h1>
+    <p class="sub">Edit personas, objections, and questions used in Role Play Practice Sessions for the ${escapeHtml(state.team)} team. Saves for everyone on this team only.</p>
+    ${librarySection("personas","Personas", lib.personas)}
+    ${librarySection("objections","Common objections", lib.objections)}
+    ${librarySection("questions","Common questions", lib.questions)}
+    <div class="libsection">
+      <h2>Product knowledge basics</h2>
+      <div class="libitem"><textarea id="knowledgeArea">${escapeHtml(lib.knowledge)}</textarea></div>
+    </div>
+    <div class="actions"><button class="btn wide" id="saveLibBtn">Save library</button></div>
+    <div id="saveNotice"></div>
+  `;
+  ["personas","objections","questions"].forEach(key=>{
+    $(`#addBtn-${key}`).addEventListener("click",()=>{
+      state.library[key].push("");
+      renderLibrary(m);
+    });
+  });
+  $("#saveLibBtn").addEventListener("click", async ()=>{
+    ["personas","objections","questions"].forEach(key=>{
+      state.library[key] = Array.from(document.querySelectorAll(`.lib-${key}`)).map(t=>t.value).filter(v=>v.trim());
+    });
+    state.library.knowledge = $("#knowledgeArea").value;
+    await saveLibrary();
+    $("#saveNotice").innerHTML = `<div class="notice">Saved. Everyone's next session will use this.</div>`;
+  });
+}
+function librarySection(key,title,items){
+  return `<div class="libsection">
+    <h2>${title}</h2>
+    ${items.map((v,i)=>`<div class="libitem"><textarea class="lib-${key}">${escapeHtml(v)}</textarea></div>`).join("")}
+    <button class="addrow" id="addBtn-${key}">+ Add ${title.toLowerCase()}</button>
+  </div>`;
+}
+
+/* ---------------- MANAGER VIEW ---------------- */
+async function renderManager(m){
+  m.innerHTML = `<p class="eyebrow">Manager view · aggregate only</p><h1>Team training activity</h1><p class="loading">Loading…</p>`;
+  const sections = [];
+  for(const team of TEAMS){
+    const log = await loadTeamLog(team);
+    const [label1, label2] = SCORE_LABELS[team];
+    if(log.length===0){
+      sections.push(`<div class="panel"><h2 style="margin-bottom:6px;">${escapeHtml(team)}</h2><p class="sub" style="margin-bottom:0;">No sessions logged yet.</p></div>`);
+      continue;
+    }
+    const avgS = (log.reduce((a,h)=>a+h.salesScore,0)/log.length).toFixed(1);
+    const avgP = (log.reduce((a,h)=>a+h.productScore,0)/log.length).toFixed(1);
+    const byFocus = {};
+    log.forEach(h=>{ byFocus[h.focus] = byFocus[h.focus]||{c:0,s:0,p:0}; byFocus[h.focus].c++; byFocus[h.focus].s+=h.salesScore; byFocus[h.focus].p+=h.productScore; });
+    sections.push(`
+      <div class="panel">
+        <h2 style="margin-bottom:14px;">${escapeHtml(team)}</h2>
+        <div class="statgrid">
+          <div class="stat"><div class="n">${log.length}</div><div class="l">Total sessions</div></div>
+          <div class="stat"><div class="n">${avgS}</div><div class="l">Avg ${label1}</div></div>
+          <div class="stat"><div class="n">${avgP}</div><div class="l">Avg ${label2}</div></div>
+        </div>
+        ${Object.entries(byFocus).map(([f,v])=>`
+          <div class="histrow"><span><span class="chip">${f}</span> ${v.c} sessions</span><span>${label1} ${(v.s/v.c).toFixed(1)} · ${label2} ${(v.p/v.c).toFixed(1)}</span></div>
+        `).join("")}
+      </div>
+    `);
+  }
+  m.innerHTML = `
+    <p class="eyebrow">Manager view · aggregate only, no names</p>
+    <h1>Team training activity</h1>
+    ${sections.join("")}
+    <div class="notice">This view is gated by email match only — not enforced security. Individual rep scores are never shown here.</div>
+  `;
+}
+
+/* ---------------- boot ---------------- */
+render();
+</script>
+</body>
+</html>
